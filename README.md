@@ -78,3 +78,10 @@ OU
 marc@lord.com 
 azerty
 ```
+
+### Lancer les tests
+
+Les tests de l'API emprunts utilisent la base locale (ils créent puis suppriment leurs propres données) :
+```shell
+npm test
+```
