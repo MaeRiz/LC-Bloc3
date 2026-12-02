@@ -14,14 +14,10 @@ const Sidebar = ({userT}) => {
             if(response.status === 200) return response.json()
             else throw new Error("Account not found")
         })
-        .then(data => {
-            console.log(data)
-            setUser(data.user)
-        })
+        .then(data => setUser(data.user))
             .catch(error => setUser(null))
     }, [])
     useEffect(() => {
-        console.log(userT)
         fetch(base+'api/session', {
             credentials: 'include'
         })
