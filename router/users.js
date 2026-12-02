@@ -36,9 +36,14 @@ router
 })
 
 .put('/:id', authenticateToken, (req, res) => {
-    const { nom, prenom, email, role } = req.body
-    const sql = 'UPDATE utilisateurs SET nom = ?, prenom = ?, email = ?, role = ? WHERE id = ?'
-    db.query(sql, [nom, prenom, email, role, req.params.id], (err) => {
+    // On ne peut modifier que son propre compte
+    if (req.user.id !== Number(req.params.id)) {
+        return res.status(403).send('Accès interdit')
+    }
+    // Le rôle n'est pas modifiable ici
+    const { nom, prenom, email } = req.body
+    const sql = 'UPDATE utilisateurs SET nom = ?, prenom = ?, email = ? WHERE id = ?'
+    db.query(sql, [nom, prenom, email, req.params.id], (err) => {
         if (err) return res.status(500).send('Erreur serveur')
         res.send('Utilisateur mis à jour')
     })
