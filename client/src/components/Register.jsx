@@ -74,6 +74,7 @@ const base = import.meta.env.VITE_BASE_URL || '/'
                     placeholder="Mot de passe"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
+                    minLength={8}
                     required
                 />
                 <button type="submit">S'inscrire</button>

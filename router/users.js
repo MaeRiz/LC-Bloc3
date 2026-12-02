@@ -27,6 +27,20 @@ router
 
 .post('/register', async (req, res) => {
     const { name, prenom, email, password } = req.body
+
+    // Validation : on ne fait jamais confiance aux données envoyées par le client
+    // (sans ça, une inscription sans mot de passe faisait planter tout le serveur)
+    const isText = (valeur) => typeof valeur === 'string' && valeur.trim() !== ''
+    if (!isText(name) || !isText(prenom) || !isText(email) || !isText(password)) {
+        return res.status(400).json({ message: 'Tous les champs sont obligatoires' })
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        return res.status(400).json({ message: 'Email invalide' })
+    }
+    if (password.length < 8) {
+        return res.status(400).json({ message: 'Le mot de passe doit contenir au moins 8 caractères' })
+    }
+
     const hashedPassword = await bcrypt.hash(password, 10)
     const sql = 'INSERT INTO utilisateurs (nom, prenom, email, mot_de_passe, role) VALUES (?, ?, ?, ?, ?)'
     // Le rôle est toujours "utilisateur" : on ne fait jamais confiance au rôle envoyé par le client
