@@ -16,11 +16,12 @@ router
 })
 
 .post('/register', async (req, res) => {
-    const { name, prenom, email, password, role } = req.body
+    const { name, prenom, email, password } = req.body
     console.log(req.body)
     const hashedPassword = await bcrypt.hash(password, 10)
     const sql = 'INSERT INTO utilisateurs (nom, prenom, email, mot_de_passe, role) VALUES (?, ?, ?, ?, ?)'
-    db.query(sql, [name, prenom, email, hashedPassword, role || 'utilisateur'], (err, result) => {
+    // Le rôle est toujours "utilisateur" : on ne fait jamais confiance au rôle envoyé par le client
+    db.query(sql, [name, prenom, email, hashedPassword, 'utilisateur'], (err, result) => {
         if (err) {
             console.error(err)
             res.status(500).send('Problème SQL')
