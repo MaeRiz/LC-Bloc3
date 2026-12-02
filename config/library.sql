@@ -20,9 +20,9 @@ SET time_zone = "+00:00";
 --
 -- Base de données : `library`
 --
+-- L'utilisateur MySQL n'est plus créé ici (pas de mot de passe dans le dépôt) :
+-- en local, voir le README ; avec Docker, il est créé à partir des variables d'environnement.
 CREATE DATABASE IF NOT EXISTS library;
-CREATE USER 'libr'@'%' IDENTIFIED BY 'NIEN97BF21OZEFJOZEO';
-GRANT ALL PRIVILEGES ON library.* TO 'libr'@'%' WITH GRANT OPTION;
 USE library;
 -- --------------------------------------------------------
 
