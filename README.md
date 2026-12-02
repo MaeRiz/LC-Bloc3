@@ -41,6 +41,14 @@ Par exemple pour un utilisateur root sans mot de passe avec une base de donnée 
     mysql -u [username] -p library < ./config/email_unique.sql
 ```
 
+5. Créer l'utilisateur MySQL de l'application (avec le mot de passe de votre choix)
+```sql
+CREATE USER 'libr'@'%' IDENTIFIED BY 'votre-mot-de-passe';
+GRANT ALL PRIVILEGES ON library.* TO 'libr'@'%';
+```
+
+6. Copier `.env.example` en `.env` et le compléter (mot de passe MySQL, secret JWT)
+
 
 ### Lancer le projet
 
@@ -85,3 +93,21 @@ Les tests de l'API emprunts utilisent la base locale (ils créent puis supprimen
 ```shell
 npm test
 ```
+
+## Déploiement avec Docker
+
+L'application et la base MySQL démarrent ensemble. Les scripts SQL sont exécutés automatiquement au premier démarrage.
+
+1. Créer un fichier `.env` avec au minimum :
+```
+DB_PASSWORD=...
+DB_ROOT_PASSWORD=...
+JWT_SECRET=...
+```
+Pour générer un secret : `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`
+
+2. Lancer :
+```shell
+docker compose up -d --build
+```
+L'application est disponible sur http://localhost:3000
