@@ -61,14 +61,15 @@ router
     const { email, password } = req.body;
     const sql = 'SELECT * FROM utilisateurs WHERE email = ?'
     db.query(sql, [email], async (err, results) => {
-        if (err) return res.status(500).send('Erreur serveur')
+        if (err) return res.status(500).json({ message: 'Erreur serveur' })
+        // Même message que l'email existe ou non : on ne révèle pas quels comptes existent
         if (results.length === 0) {
-            return res.status(400).send('Utilisateur non trouvé')
+            return res.status(401).json({ message: 'Email ou mot de passe incorrect' })
         }
         const user = results[0]
         const isMatch = await bcrypt.compare(password, user.mot_de_passe)
         if (!isMatch) {
-            return res.status(400).send('Mot de passe incorrect')
+            return res.status(401).json({ message: 'Email ou mot de passe incorrect' })
         }
 
         const token = jwt.sign({ id: user.id, email: user.email, role: user.role }, JWT_SECRET, { expiresIn: '2h' })
