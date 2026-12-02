@@ -1,6 +1,7 @@
 const express = require('express')
 const router = express.Router()
 const db = require('./../services/database')
+const { authenticateToken, isAdmin } = require('./../services/auth')
 
 router
 
@@ -12,7 +13,7 @@ router
     })
 })
 
-.post('/', (req, res) => {
+.post('/', authenticateToken, isAdmin, (req, res) => {
     const { title, author, date_publication, isbn, description, status, cover } = req.body
     const sql = 'INSERT INTO livres (titre, auteur, date_publication, isbn, description, statut, photo_url) VALUES (?, ?, ?, ?, ?, ?, ?)'
     db.query(sql, [title, author, date_publication, isbn, description, status || "disponible", cover], (err) => {
@@ -29,7 +30,7 @@ router
     })
 })
 
-.put('/:id', (req, res) => {
+.put('/:id', authenticateToken, isAdmin, (req, res) => {
     const { title, author, published_date, isbn, description, status, photo_url } = req.body
     const sql = 'UPDATE livres SET titre = ?, auteur = ?, date_publication = ?, isbn = ?, description = ?, statut = ?, photo_url = ? WHERE id = ?'
     db.query(sql, [title, author, published_date, isbn, description, status, photo_url, req.params.id], (err, result) => {
@@ -38,7 +39,7 @@ router
     })
 })
 
-.delete('/:id', (req, res) => {
+.delete('/:id', authenticateToken, isAdmin, (req, res) => {
     const sql = 'DELETE FROM livres WHERE id = ?'
     db.query(sql, [req.params.id], (err) => {
         if (err) return res.status(500).send('Erreur serveur')
