@@ -1,113 +1,102 @@
-# Guide d'installation
+# Librairie XYZ — Gestion des emprunts et retours
 
-## Installation en local
+Application web de gestion de librairie : catalogue de livres, comptes utilisateurs et **module d'emprunt** (point 2.3 du cahier des charges).
 
-### Initialiser le projet
+- Stack : React 18 + Vite (front) · Node.js 22 + Express (API) · MySQL 8 · Docker
 
-1. Verifier la présence de Node.js et NPM
+## Fonctionnalités du module emprunts
+
+- Un utilisateur connecté **emprunte un livre disponible** en choisissant sa date de retour (30 jours maximum).
+- Page **« Mes emprunts »** : historique, date de retour prévue, statut (en cours, en retard, rendu).
+- **Bandeau d'alerte** sur toutes les pages si un emprunt dépasse sa date de retour.
+- Bouton **« Rendre »** pour déclarer le retour d'un livre à tout moment.
+
+## Comptes de démonstration
+
+| Rôle | Email | Mot de passe |
+|---|---|---|
+| Admin | john@smith.com | azerty |
+| Utilisateur | marc@lord.com | azerty |
+
+---
+
+## Démarrage rapide avec Docker
+
+Prérequis : Docker Desktop.
+
+1. Créer un fichier `.env` à la racine du projet :
+   ```
+   DB_PASSWORD=un-mot-de-passe
+   DB_ROOT_PASSWORD=un-autre-mot-de-passe
+   JWT_SECRET=une-longue-chaine-aleatoire
+   ```
+   Pour générer une valeur aléatoire : `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`
+
+2. Lancer :
+   ```shell
+   docker compose up -d --build
+   ```
+
+3. Ouvrir http://localhost:3000
+
+La base MySQL est créée et remplie automatiquement au premier démarrage.
+
+---
+
+## Installation en local (sans Docker)
+
+Prérequis : Node.js 22.12 ou plus, MySQL 8.
+
+### 1. Installer les dépendances
 ```shell
-node -v
-npm -v
-```
-
-
-2. installer les dépendances
-```shell
-npm i
-```
-```shell 
+npm install
 cd client
-npm i
-cd  ..
+npm install
+cd ..
 ```
 
-2. Importer le script SQL dans votre base de donnée
+### 2. Créer la base de données
+Avec le compte root de MySQL (choisissez un mot de passe pour l'utilisateur `libr`) :
 ```shell
-    mysql -u [username] -p [database_name] < ./config/library.sql
+mysql -u root -p -e "CREATE DATABASE library; CREATE USER 'libr'@'%' IDENTIFIED BY 'votre-mot-de-passe'; GRANT ALL PRIVILEGES ON library.* TO 'libr'@'%';"
 ```
-Un mot de passe vous sera alors demandé, dans le cas ou aucun mot de passe n'es configuré sur votre base, vous pouvez retirer le `-p`
-Par exemple pour un utilisateur root sans mot de passe avec une base de donnée library:
+Puis importer les 3 scripts, **dans cet ordre** :
 ```shell
-    mysql -u root library < ./config/library.sql
+mysql -u root -p library -e "source config/library.sql"
+mysql -u root -p library -e "source config/emprunts.sql"
+mysql -u root -p library -e "source config/email_unique.sql"
 ```
 
-3. Ajouter la table des emprunts
-```shell
-    mysql -u [username] -p library < ./config/emprunts.sql
-```
+### 3. Configurer
+Copier `.env.example` en `.env`, puis renseigner `DB_PASSWORD` (le mot de passe de `libr`) et `JWT_SECRET`.
 
-4. Rendre l'email unique
-```shell
-    mysql -u [username] -p library < ./config/email_unique.sql
-```
-
-5. Créer l'utilisateur MySQL de l'application (avec le mot de passe de votre choix)
-```sql
-CREATE USER 'libr'@'%' IDENTIFIED BY 'votre-mot-de-passe';
-GRANT ALL PRIVILEGES ON library.* TO 'libr'@'%';
-```
-
-6. Copier `.env.example` en `.env` et le compléter (mot de passe MySQL, secret JWT)
-
-
-### Lancer le projet
-
-
-**Afin de lancer le projet en local, commentez la ligne 8 ( base ) du ficher vite.config.js ( celle ci doit être décommentée pour la mise en production" ) en cas de build en local, récupérez le fichier ou son contenu : .env.production du dossier client**
-
-**En cas de problème baseURL : indiquez une variable baseURL avec comme valeure : ""** 
-
-1. Exécuter le serveur et le client dans 2 terminaux différents
+### 4. Lancer (2 terminaux)
 ```shell
 npm run dev
 ```
-(redémarre automatiquement à chaque modification ; en production : `npm start`)
 ```shell
 cd client
 npm run dev
 ```
+Ouvrir http://localhost:5173 (le front redirige automatiquement les appels `/api` vers le serveur sur le port 3000).
 
-2. Accéder à l'Application
-Ouvrez votre navigateur et allez sur la page http://localhost:5174 et http://localhost:3000 pour l'api.
-
-Attention les appels API ne sont pas diriger vers le 3000, il faut donc les modifiers
-
-3. Connexion
-Connectez vous à l'aide d'un des comptes via la page Connexion
-**Rôle Admin :**
-```
-john@smith.com
-azerty
-```
-
-OU
-**Rôle utilisateur :**
-```
-marc@lord.com 
-azerty
-```
-
-### Lancer les tests
-
-Les tests de l'API emprunts utilisent la base locale (ils créent puis suppriment leurs propres données) :
+### 5. Lancer les tests
 ```shell
 npm test
 ```
+10 tests de l'API emprunts. Ils utilisent la base locale et suppriment leurs données de test à la fin.
 
-## Déploiement avec Docker
+---
 
-L'application et la base MySQL démarrent ensemble. Les scripts SQL sont exécutés automatiquement au premier démarrage.
+## Organisation du projet
 
-1. Créer un fichier `.env` avec au minimum :
 ```
-DB_PASSWORD=...
-DB_ROOT_PASSWORD=...
-JWT_SECRET=...
+app.js / server.js     Démarrage du serveur Express, sécurité (helmet), routes
+router/emprunts.js     API des emprunts (emprunter, mes emprunts, rendre)
+router/books.js        API des livres
+router/users.js        Inscription, connexion, profil
+services/              Connexion MySQL, vérification du jeton (authentification / rôle admin)
+config/                Scripts SQL + image MySQL pour Docker
+client/                Front React (pages, composants, styles)
+test/                  Tests automatisés
 ```
-Pour générer un secret : `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`
-
-2. Lancer :
-```shell
-docker compose up -d --build
-```
-L'application est disponible sur http://localhost:3000
