@@ -8,7 +8,8 @@ const { JWT_SECRET, authenticateToken, isAdmin } = require('./../services/auth')
 
 router
 .get('/',authenticateToken, isAdmin, (_, res) => {
-    const sql = 'SELECT * FROM utilisateurs'
+    // On liste les colonnes pour ne jamais renvoyer le mot de passe haché
+    const sql = 'SELECT id, nom, prenom, email, date_inscription, role FROM utilisateurs'
     db.query(sql, (err, results) => {
         if (err) return res.status(500).send('Erreur serveur')
         res.json(results)
@@ -77,7 +78,11 @@ router
     res.json({ role: req.user.role });
 })
 .get('/:id', authenticateToken, (req, res) => {
-    const sql = 'SELECT * FROM utilisateurs WHERE id = ?'
+    // On ne peut consulter que son propre profil (sauf admin)
+    if (req.user.id !== Number(req.params.id) && req.user.role !== 'admin') {
+        return res.status(403).send('Accès interdit')
+    }
+    const sql = 'SELECT id, nom, prenom, email, date_inscription, role FROM utilisateurs WHERE id = ?'
     db.query(sql, [req.params.id], (err, result) => {
         if (err) return res.status(500).send('Erreur serveur')
         res.json(result)
