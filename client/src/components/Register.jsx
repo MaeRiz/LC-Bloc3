@@ -31,7 +31,7 @@ const base = import.meta.env.VITE_BASE_URL || '/'
 
             const data = await response.json()
 
-            if (response.status === 200 ) {
+            if (response.ok) {
                 navigate('/login')
             } else {
                 setError(data.message || 'Une erreur est survenue. Veuillez réessayer.')

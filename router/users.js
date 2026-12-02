@@ -22,11 +22,12 @@ router
     const sql = 'INSERT INTO utilisateurs (nom, prenom, email, mot_de_passe, role) VALUES (?, ?, ?, ?, ?)'
     // Le rôle est toujours "utilisateur" : on ne fait jamais confiance au rôle envoyé par le client
     db.query(sql, [name, prenom, email, hashedPassword, 'utilisateur'], (err, result) => {
+        // Le front attend du JSON : on répond toujours avec { message }
         if (err) {
             console.error(err)
-            res.status(500).send('Problème SQL')
+            return res.status(500).json({ message: "Erreur lors de l'inscription" })
         }
-        else res.send('Utilisateur enregistré')
+        res.status(201).json({ message: 'Utilisateur enregistré' })
     })
 })
 .put('/:id', authenticateToken, (req, res) => {
