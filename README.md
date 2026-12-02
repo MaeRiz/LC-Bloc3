@@ -51,8 +51,9 @@ Par exemple pour un utilisateur root sans mot de passe avec une base de donnée 
 
 1. Exécuter le serveur et le client dans 2 terminaux différents
 ```shell
-node app.js
+npm run dev
 ```
+(redémarre automatiquement à chaque modification ; en production : `npm start`)
 ```shell
 cd client
 npm run dev
