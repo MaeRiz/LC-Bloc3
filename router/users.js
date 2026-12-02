@@ -68,7 +68,8 @@ router
             secure: false, // Utiliser 'true' si HTTPS
             sameSite: 'lax'
         })
-        res.json({ token })
+        // Le token reste uniquement dans le cookie httpOnly (inaccessible au JavaScript)
+        res.json({ message: 'Connexion réussie' })
     })
 })
 
