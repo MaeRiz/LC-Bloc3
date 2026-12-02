@@ -4,6 +4,15 @@ const bcrypt = require('bcrypt')
 const jwt = require('jsonwebtoken')
 const db = require('./../services/database')
 const { JWT_SECRET, authenticateToken, isAdmin } = require('./../services/auth')
+const rateLimit = require('express-rate-limit')
+
+// Anti force brute : 5 échecs de connexion max par IP toutes les 15 minutes
+const loginLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 5,
+    skipSuccessfulRequests: true, // seules les tentatives échouées sont comptées
+    message: { message: 'Trop de tentatives de connexion. Réessayez dans 15 minutes.' }
+})
 
 
 router
@@ -48,7 +57,7 @@ router
     })
 })
 
-.post('/login', (req, res) => {
+.post('/login', loginLimiter, (req, res) => {
     const { email, password } = req.body;
     const sql = 'SELECT * FROM utilisateurs WHERE email = ?'
     db.query(sql, [email], async (err, results) => {
