@@ -10,9 +10,9 @@ services:
       PORT: 3000
       DB_HOST: db
       DB_USER: libr
-      DB_PASSWORD: ${DB_PASSWORD}
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD est obligatoire}
       DB_NAME: library
-      JWT_SECRET: ${JWT_SECRET}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET est obligatoire}
       CORS_ORIGIN: ${CORS_ORIGIN}
     depends_on:
       db:
@@ -20,19 +20,16 @@ services:
 
   # La base de données MySQL
   db:
-    image: mysql:8.0
+    # Image MySQL avec les scripts SQL intégrés (voir config/Dockerfile)
+    build: ./config
     restart: unless-stopped
     environment:
       MYSQL_DATABASE: library
       MYSQL_USER: libr
-      MYSQL_PASSWORD: ${DB_PASSWORD}
-      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD est obligatoire}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?DB_ROOT_PASSWORD est obligatoire}
     volumes:
       - db-data:/var/lib/mysql
-      # Scripts exécutés une seule fois, au premier démarrage (base vide), dans l'ordre des numéros
-      - ./config/library.sql:/docker-entrypoint-initdb.d/1-library.sql
-      - ./config/emprunts.sql:/docker-entrypoint-initdb.d/2-emprunts.sql
-      - ./config/email_unique.sql:/docker-entrypoint-initdb.d/3-email_unique.sql
     healthcheck:
       # L'application attend que MySQL réponde vraiment avant de démarrer
       test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1"]
