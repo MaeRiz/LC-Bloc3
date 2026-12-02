@@ -23,6 +23,10 @@ router
     // Le rôle est toujours "utilisateur" : on ne fait jamais confiance au rôle envoyé par le client
     db.query(sql, [name, prenom, email, hashedPassword, 'utilisateur'], (err, result) => {
         // Le front attend du JSON : on répond toujours avec { message }
+        // L'email existe déjà (contrainte UNIQUE en base)
+        if (err && err.code === 'ER_DUP_ENTRY') {
+            return res.status(409).json({ message: 'Cet email est déjà utilisé' })
+        }
         if (err) {
             console.error(err)
             return res.status(500).json({ message: "Erreur lors de l'inscription" })

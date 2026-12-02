@@ -36,6 +36,11 @@ Par exemple pour un utilisateur root sans mot de passe avec une base de donnée 
     mysql -u [username] -p library < ./config/emprunts.sql
 ```
 
+4. Rendre l'email unique
+```shell
+    mysql -u [username] -p library < ./config/email_unique.sql
+```
+
 
 ### Lancer le projet
 
