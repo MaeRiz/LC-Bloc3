@@ -5,22 +5,11 @@ const usersRouter = require('./router/users')
 const cors = require('cors')
 const path = require('path')
 const cookieParser = require('cookie-parser')
-const jwt = require('jsonwebtoken')
 const db = require('./services/database')
+const { authenticateToken } = require('./services/auth')
 
-const JWT_SECRET = "HelloThereImObiWan"
-function authenticateToken(req, res, next) {
-    const token = req.cookies.token
-    if (!token) return res.sendStatus(401)
-
-    jwt.verify(token, JWT_SECRET, (err, user) => {
-        if (err) return res.sendStatus(403)
-        req.user = user
-        next()
-    })
-}
 const corsOptions = {
-    origin: 'https://exam.andragogy.fr',
+    origin: process.env.CORS_ORIGIN,
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
     credentials: true,
     optionsSuccessStatus: 204
@@ -34,7 +23,7 @@ router.use('/api/books', booksrouter);
 router.use('/api/users', usersRouter);
 
 router.post('/api/logout', (req, res) => {
-    req.session.destroy();
+    res.clearCookie('token');
     res.json({ message: 'Déconnexion réussie' });
 });
 
@@ -51,9 +40,9 @@ router.get('/api/statistics', (req, res) => {
     const totalUsersQuery = 'SELECT COUNT(*) AS total_users FROM utilisateurs';
 
     db.query(totalBooksQuery, (err, booksResult) => {
-        if (err) throw err;
+        if (err) return res.status(500).send('Erreur serveur');
         db.query(totalUsersQuery, (err, usersResult) => {
-            if (err) throw err;
+            if (err) return res.status(500).send('Erreur serveur');
             res.json({
                 total_books: booksResult[0].total_books,
                 total_users: usersResult[0].total_users

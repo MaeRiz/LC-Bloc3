@@ -3,32 +3,14 @@ const router = express.Router()
 const bcrypt = require('bcrypt')
 const jwt = require('jsonwebtoken')
 const db = require('./../services/database')
+const { JWT_SECRET, authenticateToken, isAdmin } = require('./../services/auth')
 
-const JWT_SECRET = "HelloThereImObiWan"
-
-function authenticateToken(req, res, next) {
-    const token = req.cookies.token
-    if (!token) return res.sendStatus(401)
-
-    jwt.verify(token, JWT_SECRET, (err, user) => {
-        if (err) return res.sendStatus(403)
-        req.user = user
-        next()
-    })
-}
-
-function isAdmin(req, res, next) {
-    if (req.user.role !== 'admin') {
-        return res.status(403).send('Accès interdit');
-    }
-    next();
-}
 
 router
 .get('/',authenticateToken, isAdmin, (_, res) => {
     const sql = 'SELECT * FROM utilisateurs'
     db.query(sql, (err, results) => {
-        if (err) throw err
+        if (err) return res.status(500).send('Erreur serveur')
         res.json(results)
     })
 })
@@ -56,7 +38,7 @@ router
     const { nom, prenom, email, role } = req.body
     const sql = 'UPDATE utilisateurs SET nom = ?, prenom = ?, email = ?, role = ? WHERE id = ?'
     db.query(sql, [nom, prenom, email, role, req.params.id], (err) => {
-        if (err) throw err
+        if (err) return res.status(500).send('Erreur serveur')
         res.send('Utilisateur mis à jour')
     })
 })
@@ -65,7 +47,7 @@ router
     const { email, password } = req.body;
     const sql = 'SELECT * FROM utilisateurs WHERE email = ?'
     db.query(sql, [email], async (err, results) => {
-        if (err) throw err
+        if (err) return res.status(500).send('Erreur serveur')
         if (results.length === 0) {
             return res.status(400).send('Utilisateur non trouvé')
         }
@@ -85,15 +67,15 @@ router
     })
 })
 
+.get('/user-role', authenticateToken, (req, res) => {
+    res.json({ role: req.user.role });
+})
 .get('/:id', authenticateToken, (req, res) => {
     const sql = 'SELECT * FROM utilisateurs WHERE id = ?'
     db.query(sql, [req.params.id], (err, result) => {
-        if (err) throw err
+        if (err) return res.status(500).send('Erreur serveur')
         res.json(result)
     })
-})
-.get('/user-role', authenticateToken, (req, res) => {
-    res.json({ role: req.user.role });
 })
 
 module.exports = router
