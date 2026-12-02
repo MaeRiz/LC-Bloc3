@@ -89,7 +89,7 @@ router
         const token = jwt.sign({ id: user.id, email: user.email, role: user.role }, JWT_SECRET, { expiresIn: '2h' })
         res.cookie('token', token, {
             httpOnly: true,
-            secure: false, // Utiliser 'true' si HTTPS
+            secure: process.env.NODE_ENV === 'production', // cookie envoyé uniquement en HTTPS en production
             sameSite: 'lax'
         })
         // Le token reste uniquement dans le cookie httpOnly (inaccessible au JavaScript)
