@@ -248,3 +248,16 @@ p {
     display: block;
     margin: 0 auto; 
 }
+/* Emprunts */
+.alerte-retard {
+    background-color: #f8d7da;
+    color: #721c24;
+    padding: 10px 20px;
+    text-align: center;
+}
+.retard {
+    color: #dc3545;
+}
+.emprunt {
+    margin: 15px 0;
+}

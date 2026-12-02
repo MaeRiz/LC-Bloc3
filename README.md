@@ -31,6 +31,11 @@ Par exemple pour un utilisateur root sans mot de passe avec une base de donnée 
     mysql -u root library < ./config/library.sql
 ```
 
+3. Ajouter la table des emprunts
+```shell
+    mysql -u [username] -p library < ./config/emprunts.sql
+```
+
 
 ### Lancer le projet
 
