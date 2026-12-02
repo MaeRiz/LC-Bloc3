@@ -18,7 +18,6 @@ router
 
 .post('/register', async (req, res) => {
     const { name, prenom, email, password } = req.body
-    console.log(req.body)
     const hashedPassword = await bcrypt.hash(password, 10)
     const sql = 'INSERT INTO utilisateurs (nom, prenom, email, mot_de_passe, role) VALUES (?, ?, ?, ?, ?)'
     // Le rôle est toujours "utilisateur" : on ne fait jamais confiance au rôle envoyé par le client
@@ -30,12 +29,6 @@ router
         else res.send('Utilisateur enregistré')
     })
 })
-.get('/pass/:pass', async (req, res)=> {
-    //For Test Only
-    const hashedPassword = await bcrypt.hash(req.params.pass, 10)
-    res.send(hashedPassword)
-})
-
 .put('/:id', authenticateToken, (req, res) => {
     // On ne peut modifier que son propre compte
     if (req.user.id !== Number(req.params.id)) {
