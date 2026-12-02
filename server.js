@@ -6,6 +6,7 @@ const empruntsRouter = require('./router/emprunts')
 const cors = require('cors')
 const path = require('path')
 const cookieParser = require('cookie-parser')
+const helmet = require('helmet')
 const db = require('./services/database')
 const { authenticateToken } = require('./services/auth')
 
@@ -17,6 +18,15 @@ const corsOptions = {
 }
 
 const router = express.Router()
+// En-têtes de sécurité HTTP (anti-XSS, anti-clickjacking, etc.)
+router.use(helmet({
+    contentSecurityPolicy: {
+        directives: {
+            // Autorise les couvertures de livres hébergées sur d'autres sites (en https)
+            imgSrc: ["'self'", 'data:', 'https:']
+        }
+    }
+}));
 router.use(bodyParser.json());
 router.use(cors(corsOptions));
 router.use(cookieParser());
