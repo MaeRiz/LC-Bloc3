@@ -7,10 +7,16 @@ const AlerteRetard = () => {
     const [nbRetards, setNbRetards] = useState(0)
 
     useEffect(() => {
-        fetch(base + 'api/emprunts/me', { credentials: 'include' })
-            .then(response => response.ok ? response.json() : [])
-            .then(emprunts => setNbRetards(emprunts.filter(e => e.en_retard).length))
-            .catch(() => setNbRetards(0))
+        const chargerRetards = () => {
+            fetch(base + 'api/emprunts/me', { credentials: 'include' })
+                .then(response => response.ok ? response.json() : [])
+                .then(emprunts => setNbRetards(emprunts.filter(e => e.en_retard).length))
+                .catch(() => setNbRetards(0))
+        }
+        chargerRetards()
+        // Se recharge quand un livre est rendu (signal envoyé par la page "Mes emprunts")
+        window.addEventListener('emprunts-modifies', chargerRetards)
+        return () => window.removeEventListener('emprunts-modifies', chargerRetards)
     }, [])
 
     if (nbRetards === 0) return null

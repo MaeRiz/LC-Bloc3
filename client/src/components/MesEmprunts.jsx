@@ -27,6 +27,7 @@ const MesEmprunts = () => {
         const data = await response.json()
         setMessage(data.message)
         chargerEmprunts() // rafraîchit la liste
+        window.dispatchEvent(new Event('emprunts-modifies')) // rafraîchit le bandeau de retard
     }
 
     return (
